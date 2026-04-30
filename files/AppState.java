@@ -1,3 +1,6 @@
+
+package lab_project;
+
 import java.util.*;
 
 public class AppState {
@@ -9,26 +12,24 @@ public class AppState {
     private User currentUser = null;
 
     private static final Map<String, Double> COUPONS = new HashMap<>();
-
     static {
         COUPONS.put("SAVE10", 0.10);
         COUPONS.put("SAVE20", 0.20);
-        COUPONS.put("ARKO", 1.0);
+//        COUPONS.put("", 1.0);
     }
-
     private AppState() {}
-
     public static AppState getInstance() {
         if (instance == null) instance = new AppState();
         return instance;
     }
-
     public void initializeSampleData() {
         // Default users
         users.add(new User("admin", "admin123", "admin@shop.com", true));
-        users.add(new User("john", "pass123", "john@email.com", false));
-        users.add(new User("jane", "pass123", "jane@email.com", false));
+        users.add(new User("arko", "pass123", "arko@email.com", false));
+        users.add(new User("mahi", "pass123", "mahi@email.com", false));
+        users.add(new User("sakib", "pass123", "sakib@email.com", false));
 
+        
         // Electronics
         products.add(new Product(1, "Wireless Headphones", "Electronics", 59.99, 15, "Premium noise-cancelling wireless headphones with 30hr battery life.", "🎧"));
         products.add(new Product(2, "Smart Watch", "Electronics", 129.99, 8, "Feature-packed smartwatch with health tracking, GPS, and notifications.", "⌚"));
@@ -57,7 +58,6 @@ public class AppState {
         products.add(new Product(17, "Succulent Plant", "Home", 12.99, 28, "Easy-care succulent in a ceramic pot. Perfect for any desk or shelf.", "🌵"));
         products.add(new Product(18, "Scented Candle", "Home", 16.99, 33, "Long-burning soy wax candle with lavender and vanilla fragrance.", "🕯️"));
     }
-
     // --- Users ---
     public User login(String username, String password) {
         for (User u : users) {
@@ -66,7 +66,6 @@ public class AppState {
         }
         return null;
     }
-
     public boolean register(String username, String password, String email) {
         for (User u : users) {
             if (u.getUsername().equalsIgnoreCase(username)) return false;
@@ -74,14 +73,11 @@ public class AppState {
         users.add(new User(username, password, email, false));
         return true;
     }
-
     public List<User> getUsers() { return users; }
     public User getCurrentUser() { return currentUser; }
     public void setCurrentUser(User user) { this.currentUser = user; }
-
     // --- Products ---
     public List<Product> getProducts() { return products; }
-
     public List<Product> getProductsByCategory(String category) {
         if (category.equals("All")) return products;
         List<Product> result = new ArrayList<>();
@@ -89,7 +85,6 @@ public class AppState {
             if (p.getCategory().equals(category)) result.add(p);
         return result;
     }
-
     public List<Product> searchProducts(String query) {
         List<Product> result = new ArrayList<>();
         String q = query.toLowerCase();
@@ -98,19 +93,16 @@ public class AppState {
                 result.add(p);
         return result;
     }
-
     public void addProduct(Product p) { products.add(p); }
     public void removeProduct(int id) { products.removeIf(p -> p.getId() == id); }
 
     public int getNextProductId() {
         return products.stream().mapToInt(Product::getId).max().orElse(0) + 1;
     }
-
     // --- Cart ---
     public List<CartItem> getCart(String username) {
         return carts.computeIfAbsent(username, k -> new ArrayList<>());
     }
-
     public void addToCart(String username, Product product, int qty) {
         List<CartItem> cart = getCart(username);
         for (CartItem item : cart) {
@@ -124,11 +116,9 @@ public class AppState {
         if (product.getStock() > 0)
             cart.add(new CartItem(product, Math.min(qty, product.getStock())));
     }
-
     public void removeFromCart(String username, int productId) {
         getCart(username).removeIf(i -> i.getProduct().getId() == productId);
     }
-
     public void updateCartQty(String username, int productId, int qty) {
         for (CartItem item : getCart(username)) {
             if (item.getProduct().getId() == productId) {
@@ -138,20 +128,16 @@ public class AppState {
             }
         }
     }
-
     public void clearCart(String username) { getCart(username).clear(); }
-
     public double getCartTotal(String username) {
         double total = 0;
         for (CartItem item : getCart(username)) total += item.getSubtotal();
         return total;
     }
-
     // --- Coupons ---
     public double applyCoupon(String code) {
         return COUPONS.getOrDefault(code.toUpperCase(), -1.0);
     }
-
     // --- Orders ---
     public void placeOrder(String username, String couponUsed, double finalTotal) {
         List<CartItem> cart = getCart(username);
@@ -161,15 +147,12 @@ public class AppState {
             item.getProduct().setStock(item.getProduct().getStock() - item.getQuantity());
         clearCart(username);
     }
-
     public List<Order> getOrdersForUser(String username) {
         List<Order> result = new ArrayList<>();
         for (Order o : orders) if (o.getUsername().equals(username)) result.add(o);
         return result;
     }
-
     public List<Order> getAllOrders() { return orders; }
-
     public List<String> getCategories() {
         List<String> cats = new ArrayList<>();
         cats.add("All");
