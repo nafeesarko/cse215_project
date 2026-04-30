@@ -1,3 +1,4 @@
+package lab_project;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
